@@ -2448,6 +2448,17 @@ export const cropIcon = createIcon(
   tablerIconProps,
 );
 
+// tabler-icons: aspect-ratio
+export const resizeToOriginalIcon = createIcon(
+  <g strokeWidth="1.25">
+    <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+    <path d="M4 6a1 1 0 0 1 1 -1h14a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-14a1 1 0 0 1 -1 -1v-12z" />
+    <path d="M7 12v-3h3" />
+    <path d="M17 12v3h-3" />
+  </g>,
+  tablerIconProps,
+);
+
 export const elementLinkIcon = createIcon(
   <g>
     <path stroke="none" d="M0 0h24v24H0z" fill="none" />

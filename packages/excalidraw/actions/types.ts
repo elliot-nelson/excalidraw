@@ -139,6 +139,7 @@ export type ActionName =
   | "copyElementLink"
   | "linkToElement"
   | "cropEditor"
+  | "resizeToOriginalSize"
   | "wrapSelectionInFrame"
   | "toggleShapeSwitch"
   | "togglePolygon";

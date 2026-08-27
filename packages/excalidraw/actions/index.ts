@@ -69,6 +69,8 @@ export {
 
 export { actionFlipHorizontal, actionFlipVertical } from "./actionFlip";
 
+export { actionResizeToOriginalSize } from "./actionResizeImage";
+
 export {
   actionCopy,
   actionCut,

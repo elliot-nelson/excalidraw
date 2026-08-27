@@ -130,6 +130,7 @@
     "distributeVertically": "Distribute vertically",
     "flipHorizontal": "Flip horizontal",
     "flipVertical": "Flip vertical",
+    "resizeToOriginalSize": "Resize to original size",
     "viewMode": "View mode",
     "share": "Share",
     "showStroke": "Show stroke color picker",

@@ -14,6 +14,7 @@ import { Excalidraw } from "../index";
 import * as InteractiveCanvas from "../renderer/interactiveScene";
 import * as StaticScene from "../renderer/staticScene";
 
+import { API } from "./helpers/api";
 import { UI, Pointer, Keyboard } from "./helpers/ui";
 import { render, fireEvent, act, unmountComponent } from "./test-utils";
 
@@ -188,5 +189,72 @@ describe("duplicate element on move when ALT is clicked", () => {
     expect([h.elements[1].x, h.elements[1].y]).toEqual([-10, 60]);
 
     h.elements.forEach((element) => expect(element).toMatchSnapshot());
+  });
+});
+
+describe("half-grid snap while dragging (holding Y)", () => {
+  const GRID_SIZE = 20;
+
+  const setupSelectedRectangle = async () => {
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+    act(() => {
+      API.setAppState({ gridModeEnabled: true, gridSize: GRID_SIZE });
+    });
+    const rect = API.createElement({
+      type: "rectangle",
+      x: 0,
+      y: 0,
+      width: 100,
+      height: 100,
+    });
+    API.setElements([rect]);
+    API.setSelectedElements([rect]);
+    return rect;
+  };
+
+  it("snaps to the full grid when Y is not held", async () => {
+    await setupSelectedRectangle();
+
+    const mouse = new Pointer("mouse");
+    mouse.reset();
+    mouse.down(50, 50);
+    mouse.move(33, 33);
+    mouse.up();
+
+    // 33 rounds to 40 with a grid step of 20
+    expect([h.elements[0].x, h.elements[0].y]).toEqual([40, 40]);
+  });
+
+  it("snaps to half the grid while Y is held", async () => {
+    await setupSelectedRectangle();
+
+    const mouse = new Pointer("mouse");
+    mouse.reset();
+    mouse.down(50, 50);
+    Keyboard.keyDown(KEYS.Y);
+    mouse.move(33, 33);
+    mouse.up();
+    Keyboard.keyUp(KEYS.Y);
+
+    // 33 rounds to 30 with a half-grid step of 10
+    expect([h.elements[0].x, h.elements[0].y]).toEqual([30, 30]);
+  });
+
+  it("reverts to the full grid once Y is released mid-drag", async () => {
+    await setupSelectedRectangle();
+
+    const mouse = new Pointer("mouse");
+    mouse.reset();
+    mouse.down(50, 50);
+    Keyboard.keyDown(KEYS.Y);
+    mouse.move(33, 33);
+    expect([h.elements[0].x, h.elements[0].y]).toEqual([30, 30]);
+
+    // releasing Y before letting go of the pointer snaps back to the full grid
+    Keyboard.keyUp(KEYS.Y);
+    mouse.move(1, 1);
+    mouse.up();
+
+    expect([h.elements[0].x, h.elements[0].y]).toEqual([40, 40]);
   });
 });

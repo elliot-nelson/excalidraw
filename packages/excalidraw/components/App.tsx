@@ -589,6 +589,9 @@ let didTapTwice: boolean = false;
 let tappedTwiceTimer = 0;
 let firstTapPosition: { x: number; y: number } | null = null;
 let isHoldingSpace: boolean = false;
+// When grid mode is on, holding this key temporarily halves the grid snap
+// step for dragged elements (snap to 1/2 grid instead of the full grid).
+let isHoldingHalfGridSnap: boolean = false;
 let isPanning: boolean = false;
 let isDraggingScrollBar: boolean = false;
 let currentScrollBars: ScrollBars = { horizontal: null, vertical: null };
@@ -3139,6 +3142,7 @@ class App extends React.Component<AppProps, AppState> {
 
   private onBlur = withBatchedUpdates(() => {
     isHoldingSpace = false;
+    isHoldingHalfGridSnap = false;
     this.setState({
       isBindingEnabled: this.state.bindingPreference === "enabled",
     });
@@ -3225,6 +3229,7 @@ class App extends React.Component<AppProps, AppState> {
     this.maybeCleanupAfterMissingPointerUp(null);
 
     isHoldingSpace = false;
+    isHoldingHalfGridSnap = false;
     isPanning = false;
     isDraggingScrollBar = false;
     lastPointerUp = null;
@@ -5799,6 +5804,10 @@ class App extends React.Component<AppProps, AppState> {
         event.preventDefault();
       }
 
+      if (event.key === KEYS.Y && !event[KEYS.CTRL_OR_CMD]) {
+        isHoldingHalfGridSnap = true;
+      }
+
       if (
         (event.key === KEYS.G || event.key === KEYS.S) &&
         !event.altKey &&
@@ -5903,6 +5912,10 @@ class App extends React.Component<AppProps, AppState> {
         });
       }
       isHoldingSpace = false;
+    }
+
+    if (event.key === KEYS.Y) {
+      isHoldingHalfGridSnap = false;
     }
 
     if (event.key === KEYS.ALT) {
@@ -11043,13 +11056,21 @@ class App extends React.Component<AppProps, AppState> {
           // when we're editing the name of a frame, we want the user to be
           // able to select and interact with the text input
           if (!this.state.editingFrame) {
+            const dragGridSize = event[KEYS.CTRL_OR_CMD]
+              ? null
+              : this.getEffectiveGridSize();
+
             dragSelectedElements(
               pointerDownState,
               selectedElements,
               dragOffset,
               this.scene,
               snapOffset,
-              event[KEYS.CTRL_OR_CMD] ? null : this.getEffectiveGridSize(),
+              // holding the half-grid-snap key temporarily snaps to 1/2 the
+              // grid step instead of the full grid
+              dragGridSize && isHoldingHalfGridSnap
+                ? ((dragGridSize / 2) as NullableGridSize)
+                : dragGridSize,
             );
           }
 
